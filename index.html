@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <!-- Standard Meta -->
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <!-- jQuery -->
+    <script src='static/js/jquery.min.js'></script>
+    <!-- Semantic UI -->
+    <script language="javascript" src="static/semantic/dist/semantic.js"></script>
+    <link rel="stylesheet" type="text/css" href="static/semantic/dist/semantic.css">
+    <!-- Datatable -->
+    <link rel="stylesheet" type="text/css" href="static/css/jquery.dataTables.min.css">
+    <!-- Diff2Html -->
+    <script src="static/js/diff2html-ui.js"></script>
+    <script src="static/js/diff2html.js"></script>
+    <link rel="stylesheet" type="text/css" href="static/css/diff2html.css">
+    <!-- JS Beautify -->
+    <script src="static/js/beautify.min.js"></script>
+    <script src="static/js/beautify-css.min.js"></script>
+    <script src="static/js/beautify-html.min.js"></script>
+    <!-- Difflib -->
+    <script src='static/js/difflib.js'></script>
+    <!-- Datatable -->
+    <script src='static/js/jquery.dataTables.min.js'></script>
+    <!-- Rainbow Vis -->
+    <script src='static/js/rainbowvis.js'></script>
+    <!-- Site Properties -->
+    <title>Weblab Analyzer</title>
+    <link href="static/images/favicon.ico" rel="icon" type="image/x-icon">
+    <link rel="stylesheet" type="text/css" href="static/css/weblab-analyzer.css">
+</head>
+<body style="font-family: verdana,arial,helvetica,sans-serif;">
+
+<!--Sidebar-->
+<div class="ui right sidebar inverted vertical menu" style="font-size:14px;margin:0px;padding:0px;top:40px;">
+    <div id="sidebar-contents" class="content" style="padding:10px;margin:0px;margin-top:30px;">
+        <!-- ASIN Selector -->
+        <div class="ui small header">ASIN Selector</div>
+        <div>
+            <select id="asin-dropdown" class="ui fluid search dropdown" multiple="">
+                <option value="">Select an ASIN</option>
+            </select>
+        </div>
+        <div class="ui divider"></div>
+        <!-- Weblab Selector -->
+        <div class="ui small header" style="margin-top:16px;">Weblab Selector</div>
+        <div>
+            <select id="weblab-dropdown" class="ui fluid search dropdown" multiple="">
+                <option value="">Select one or more weblabs</option>
+            </select>
+        </div>
+        <br>
+        <div class="ui buttons fluid small text">
+            <button id="weblab-clear-all" class="ui left labeled icon negative button" style="width:50%;padding:10px;font-size:11px;">
+                <i class="window close outline icon"></i>
+                <span class="small text">Clear All</span>
+            </button>
+            <button id="weblab-select-all" class="ui right labeled icon positive button" style="width:50%;padding:10px;font-size:11px;">
+                <i class="copy outline icon"></i>
+                <span class="small text">Select All</span>
+            </button>
+        </div>
+        <div class="ui divider"></div>
+        <!-- Color Mode Selector -->
+        <div class="ui small header" style="margin-top:16px;">Color Mode Selector</div>
+        <div>
+            <select id="color-mode-dropdown" class="ui fluid search dropdown" multiple="">
+                <option value="">Select color mode</option>
+                <option value="count">Total Count</option>
+                <option value="distance">Average Distance</option>
+                <option value="ratio" selected>Averge Ratio</option>
+            </select>
+        </div>
+        <div class="ui divider"></div>
+        <!-- Submit -->
+        <button id="submit" class="ui blue button fluid" style="font-size:14px;" disabled>
+            Submit
+        </button>
+    </div>
+</div>
+
+<!-- Menu -->
+<!--<div class="ui fixed inverted menu">-->
+<div class="ui inverted menu" style="height:40px; min-height:40px;font-size:14px">
+    <div class="ui container" style="padding:0px;">
+        <!-- Logo -->
+        <div class="header item" style="padding:10px;font-size:14px">
+            <img class="logo" src="static/images/weblab-spinner.gif" style="width:48px;height:auto;">
+        </div>
+        <!-- Home -->
+        <a href="#" id="menu-page-home" class="header item" style="padding:10px;font-size:14px">
+            Weblab Analyzer
+            <!--<i class="angle double right icon" style="margin-left:10px;"></i>-->
+        </a>
+        <!-- Page Metrics -->
+        <a href="#" id="menu-page-metrics" class="header item" style="padding:10px;font-size:14px;display:none;">
+            Feature Metrics
+        </a>
+        <!-- Feature Metrics -->
+        <a href="#" id="menu-feature-metrics" class="header item" style="padding:10px;font-size:14px;display:none;">
+            Feature/Weblab Metrics
+        </a>
+        <!-- Heatmap -->
+        <a href="#" id="menu-heatmap" class="header item" style="padding:10px;font-size:14px;display:none;">
+            Heatmap
+        </a>
+        <!-- Sidebar Menu Toggle -->
+        <div class="item right">
+            <i id="menu-sidebar-toggle" class="sidebar icon" style="margin:0px;"></i>
+        </div>
+    </div>
+</div>
+
+<!--Main Container-->
+<div class="pusher">
+    <div id="main" class="ui main container">
+        <!-- Home -->
+        <div id="main-home">
+            <h1 class="ui header">Welcome to Weblab Analyzer!</h1>
+            <div class="ui divider"></div>
+
+            <h1 class="ui header">Problem statement</h1>
+            <div class="ui bulleted list">
+                <div class="item">100s of weblabs active on the detail page at any given moment of time</div>
+                <div class="item">Difficult to understand blast radius of a single weblab</div>
+                <div class="item">Also difficult to understand impact of multiple weblabs overlapping with eachother on a single feature</div>
+            </div>
+
+            <h1 class="ui header">Some important terms</h1>
+            <div class="ui bulleted list">
+                <div class="item"><b>Count</b> is the measure of how many weblabs have modified a feature.</div>
+                <div class="item"><b>Levenshtein Distance</b> <a href="https://en.wikipedia.org/wiki/Levenshtein_distance" style="text-decoration:none;"><i class="linkify icon"></i></a> is a metric for measuring the difference between two sequences. Informally, the Levenshtein distance between two sequences is the minimum number of single-character edits (insertions, deletions or substitutions) required to change one sequence into the other.</div>
+                <div class="item"><b>Levenshtein Ratio</b> <a href="https://stackoverflow.com/questions/14260126/how-python-levenshtein-ratio-is-computed/14296743" style="text-decoration:none;"><i class="linkify icon"></i></a> is a metric for comparing the similarity of two sequences. The similarity is a number between 0 and 100, lower means more similar.</div>
+            </div>
+
+            <h1 class="ui header">How does it work?</h1>
+            <div class="ui bulleted list">
+                <div class="item">Step 1: Get Weblab Data. (powerBar and Python)</div>
+                <div class="item">Step 2: Get Control and Treatment Snapshots. (Selenium)</div>
+                <div class="item">Step 3: Scrape Snapshots and Comput Diff Metrics (Python)
+                    <div class="ui bulleted list">
+                        <div class="item">Normalize: (1) Remove whitespace (2) Use regex to exclude patterns like session_id=xyz (3) Blacklist features such as imageblock_variations</div>
+                        <div class="item">Compute Diff Metrics: (1) Count (2) Levenshtein distance (3) Levenshtein ratio</div>
+                    </div>
+                </div>
+                <div class="item">Step 4: Visualize Metrics (JavaScript & jQuery)
+                    <div class="ui bulleted list">
+                        <div class="item">Tabular data (Feature and feature/weblab)</div>
+                        <div class="item">Heatmap</div>
+                        <div class="item">Diff viewer</div>
+                    </div>
+                </div>
+            </div>
+
+            <h1 class="ui header">Lets play!</h1>
+            <h3 class="ui header">Features to showcase</h3>
+            <div class="ui bulleted list">
+                <div class="item">Select ASIN</div>
+                <div class="item">Select weblab. 1, 5, all</div>
+                <div class="item">Select coloring mode</div>
+                <div class="item">Feature metrics</div>
+                <div class="item">Feature/weblab metrics. Search, sort paginate, view diff</div>
+                <div class="item">Heatmap. Colors, inspector, left click modal, view diff</div>
+            </div>
+            <h3 class="ui header">Feature/weblab combinations</h3>
+            <div class="ui bulleted list">
+                <div class="item">desktop_buybox DP_MOBB_CX_DESKTOP_146147</div>
+                <div class="item">twister DP_TWISTER_TEMPLATE_PRODUCTIZATION_133704</div>
+                <div class="item">aplus AUI_141403</div>
+                <div class="item">productDetails DP_CHOICE_BADGE_107779</div>
+                <div class="item">imageBlock AC_CX_CLEANUP_127702</div>
+            </div>
+
+            <h1 class="ui header">Who is this tool for?</h1>
+            <div class="ui bulleted list">
+                <div class="item">Oncall (preflight/sev2) for debugging issues</div>
+                <div class="item">QAE to help keep up to date with weblabs and test cases</div>
+                <div class="item">Managers to determine which areas are being frequently changed and target for produtization</div>
+            </div>
+
+            <h1 class="ui header">What will it take to productionize this?</h1>
+            <div class="ui bulleted list">
+                <div class="item">Add the plumbing</div>
+                <div class="item">Better control/treatment snapshots and parsing</div>
+                <div class="item">Make server rendered website with datastore - data can be shared by all and performance better</div>
+            </div>
+
+            <h1 class="ui header">What are known limitations?</h1>
+            <div class="ui bulleted list">
+                <div class="item">Only recognizes if theres a change to the DOM - no server side changes are visible</div>
+                <div class="item">No dynamic content</div>
+                <div class="item">No user interactions</div>
+            </div>
+
+            <h1 class="ui header">What are potential future enhancements?</h1>
+            <div class="ui bulleted list">
+                <div class="item">Visualize actual changes for diffs - could be done now, but since this is made in pure JS very slow</div>
+                <div class="item">Change history for every feature/weblab</div>
+                <div class="item">Other pages and mobile - can already work, need to make tweaks to the control and treatment data collection logic</div>
+                <div class="item">Be smarter in determining which weblabs affect which pages, also display whether weblab is dialled up or not, also show all treatments</div>
+                <div class="item">Show mobile and desktop views together and/or as a toggle</div>
+                <div class="item">Integrate directly with codebase rather than relying on snapshots</div>
+                <div class="item">Anywhere on RW, or anywhere on Amazon that renders web content and uses weblabs</div>
+            </div>
+        </div>
+        <!-- Page Metrics -->
+        <div id="main-page-metrics" style="display:none;">
+            <h1 class="ui header">Feature Metrics</h1>
+            <div class="ui divider"></div>
+            <div id="main-page-metrics-content">
+                <table id="main-page-metrics-content-table" class="ui small table stripe row-border order-column hover compact">
+                    <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Count<br>Total</th>
+                        <th>Count<br>Percentile</th>
+                        <th>Levenshtein Distance<br>Average</th>
+                        <th>Levenshtein Distance<br>Percentile</th>
+                        <th>Levenshtein Ratio<br>Average</th>
+                        <th>Levenshtein Ratio<br>Percentile</th>
+                    </tr>
+                    </thead>
+                    <tbody id="main-page-metrics-content-table-body" class="list">
+                    </tbody>
+                </table>
+            </div>
+            <div class="ui divider"></div>
+            <p><i class="question circle outline icon"></i><b>Count</b> is the measure of how many weblabs have modified a feature.</p>
+            <p><i class="question circle outline icon"></i><b>Levenshtein Distance</b> <a href="https://en.wikipedia.org/wiki/Levenshtein_distance" style="text-decoration:none;"><i class="linkify icon"></i></a> is a metric for measuring the difference between two sequences. Informally, the Levenshtein distance between two sequences is the minimum number of single-character edits (insertions, deletions or substitutions) required to change one sequence into the other.</p>
+            <p><i class="question circle outline icon"></i><b>Levenshtein Ratio</b> <a href="https://stackoverflow.com/questions/14260126/how-python-levenshtein-ratio-is-computed/14296743" style="text-decoration:none;"><i class="linkify icon"></i></a> is a metric for comparing the similarity of two sequences. The similarity is a number between 0 and 100, lower means more similar.</p>
+        </div>
+        <!-- Feature Metrics -->
+        <div id="main-feature-metrics" style="display:none;">
+            <h1 class="ui header">Feature/Weblab Metrics</h1>
+            <div class="ui divider"></div>
+            <div id="main-feature-metrics-content">
+                <table id="main-feature-metrics-content-table" class="ui small table stripe row-border order-column hover compact">
+                    <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Weblab</th>
+                        <th>Levenshtein Distance</th>
+                        <th>Levenshtein Ratio</th>
+                        <th>Diff</th>
+                    </tr>
+                    </thead>
+                    <tbody id="main-feature-metrics-content-table-body" class="list">
+                    </tbody>
+                </table>
+            </div>
+            <div class="ui divider"></div>
+            <p><i class="question circle outline icon"></i><b>Levenshtein Distance</b> <a href="https://en.wikipedia.org/wiki/Levenshtein_distance" style="text-decoration:none;"><i class="linkify icon"></i></a> is a metric for measuring the difference between two sequences. Informally, the Levenshtein distance between two sequences is the minimum number of single-character edits (insertions, deletions or substitutions) required to change one sequence into the other.</p>
+            <p><i class="question circle outline icon"></i><b>Levenshtein Ratio</b> <a href="https://stackoverflow.com/questions/14260126/how-python-levenshtein-ratio-is-computed/14296743" style="text-decoration:none;"><i class="linkify icon"></i></a> is a metric for comparing the similarity of two sequences. The similarity is a number between 0 and 100, lower means more similar.</p>
+        </div>
+        <!-- Heatmap -->
+        <div id="main-heatmap" style="display:none;">
+            <!-- Inspector -->
+            <div id="main-heatmap-inspector" class="ui black big launch right attached fixed button" style="display:inline-block;position:fixed;bottom:2%;left:0;margin:0 auto;z-index:999;opacity:0.95;">
+                <i class="search icon"></i>
+                <span class="medium text">Inspector</span>
+                <div class="ui divider"></div>
+                <div id="main-heatmap-inspector-content" class="small text">
+                </div>
+            </div>
+            <h1 class="ui header">Heatmap</h1>
+            <div class="ui divider"></div>
+            <div id="main-heatmap-content" style="opacity:1;border-style:solid;border-radius:5px;border-color:black;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--- Feature Diff Viewer Modal -->
+<div id="feature-diff-viewer-modal" class="ui fullscreen modal">
+    <div id="feature-diff-viewer-modal-header" class="header"></div>
+    <div id="feature-diff-viewer-modal-content" class="content" style="width:95%;">
+    </div>
+    <div class="actions">
+        <div id="feature-diff-viewer-modal-button-close" class="ui left labeled icon button">
+            <i class="window close outline icon"></i>
+            Close
+        </div>
+    </div>
+</div>
+
+<!--- Heatmap Modal -->
+<div id="heatmap-modal" class="ui wide modal">
+    <div id="heatmap-modal-header" class="header"></div>
+    <div id="heatmap-modal-content" class="content" style="width:95%;">
+        <!-- Page Metrics -->
+        <div id="heatmap-modal-content-page-metrics">
+            <h2 class="ui header">Feature Metrics</h2>
+            <div class="ui divider"></div>
+            <div id="heatmap-modal-content-page-metrics-content" style="font-size:12px;">
+                <table id="heatmap-modal-content-page-metrics-content-table" class="ui small table stripe row-border order-column hover compact">
+                    <thead>
+                    <tr>
+                        <th>Count<br>Total</th>
+                        <th>Count<br>Percentile</th>
+                        <th>Levenshtein Distance<br>Average</th>
+                        <th>Levenshtein Distance<br>Percentile</th>
+                        <th>Levenshtein Ratio<br>Average</th>
+                        <th>Levenshtein Ratio<br>Percentile</th>
+                    </tr>
+                    </thead>
+                    <tbody id="heatmap-modal-content-page-metrics-content-table-body" class="list">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <br><br>
+        <!-- Feature Metrics -->
+        <div id="heatmap-modal-content-feature-metrics">
+            <h2 class="ui header">Feature/Weblab Metrics</h2>
+            <div class="ui divider"></div>
+            <div id="heatmap-modal-content-feature-metrics-content" style="font-size:12px;">
+                <table id="heatmap-modal-content-feature-metrics-content-table" class="ui small table stripe row-border order-column hover compact">
+                    <thead>
+                    <tr>
+                        <th>Weblab</th>
+                        <th>Levenshtein Distance</th>
+                        <th>Levenshtein Ratio</th>
+                        <th>Diff</th>
+                    </tr>
+                    </thead>
+                    <tbody id="heatmap-modal-content-feature-metrics-content-table-body" class="list">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="actions">
+        <div id="heatmap-modal-button-close" class="ui left labeled icon button">
+            <i class="window close outline icon"></i>
+            Close
+        </div>
+    </div>
+</div>
+<br><br>
+<!-- Footer -->
+<!--<div class="ui inverted vertical footer segment">-->
+<!--<div class="ui center aligned container">-->
+<!--<p>© 2018 <a href="mailto:jineshmd@amazon.com">Jinesh Devasia</a> & <a href="mailto:saxent@amazon.com">Tushar Saxena</a></p>-->
+<!--</div>-->
+<!--</div>-->
+
+<!-- Script -->
+<script src='static/js/weblab-analyzer.js'></script>
+</body>
+</html>

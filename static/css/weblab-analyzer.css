@@ -1,0 +1,70 @@
+body
+{
+    background-color: #FFFFFF;
+}
+
+.ui.menu .item img.logo
+{
+    margin-right: 1.5em;
+}
+
+.main.container
+{
+    margin-top: 7em;
+}
+
+.ui.footer.segment
+{
+    margin: 5em 0em 0em;
+    padding: 1em 0em;
+}
+
+.ui.checkbox label {
+    color: white;
+}
+
+.ui.checkbox label:hover {
+    color: gray;
+    font-weight: bold;
+}
+
+.ui.menu .item > i.icon:hover {
+    color: gray;
+    font-weight: bold;
+}
+
+.ui.inverted.menu .item > a:hover {
+    color: gray;
+    font-weight: bold;
+}
+
+.ui.medium.header {
+    color: white;
+}
+
+.ui.small.header {
+    color: white;
+}
+
+#sidebar-contents {
+    padding:10px;
+}
+
+.small.text {
+    font-size: 11px;
+}
+
+.ui.inverted.menu {
+    margin: 0px;
+}
+
+.ui.sidebar {
+    padding-top:30px;
+}
+
+
+.dataTables_wrapper .dataTables_filter input {
+    margin-bottom: 10px;
+}
+
+xmp {white-space: pre-wrap }
